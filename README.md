@@ -53,7 +53,8 @@ Both the precompiled mod files (`exefs/`) and the full buildable C++/ExLaunch so
 | **B / ZL / L** *(Battle, hold while moving)* | Dodge / dash (`Slide`; `L` ignored when `R` is held) |
 | **A / R / ZR** *(Menus / Overworld / Fusion)* | Confirm / virtual touch click & drag |
 | **R3** *(outside Battle)* | Recenter virtual pointer |
-
+  
+if for some some reason the controls seem to not be working, like maybe not moving in the overworld, presso the left arrow
 ---
 
 ## Installation

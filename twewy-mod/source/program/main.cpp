@@ -88,6 +88,9 @@ namespace {
     constexpr ptrdiff_t RVA_APP_INPUT_SET_CONTROLL_STYLE           = 0x7BE6D8;
     constexpr ptrdiff_t RVA_APP_INPUT_UPDATE_SYS_PTR_DRAW          = 0x7BEA20;
     constexpr ptrdiff_t RVA_APP_INPUT_UPDATE_PTR_DRAW              = 0x7BEB3C;
+    constexpr ptrdiff_t RVA_APP_INPUT_GET_IS_HANDHELD_MODE         = 0x7B81D8;
+
+    constexpr ptrdiff_t RVA_UI_STRAP_SETTING_EXIT                  = 0x2ED180;
 
     constexpr ptrdiff_t RVA_SWITCH_POINTER_RESET_INTERNAL          = 0x5F2974;
     constexpr ptrdiff_t RVA_SWITCH_POINTER_UPDATE_SENSOR           = 0x5F3E78;
@@ -219,6 +222,7 @@ namespace {
     uint64_t gBufBtn    = 0;
     int32_t  gBufFrames = 0;
     void* gLoggedBadgeList = nullptr;
+    bool gInStrapSettingExit = false;
 
     // Function pointer typedefs
     using AddDictFn            = void (*)(void* dict, void* keyword, uint64_t button, const void* methodInfo);
@@ -1279,6 +1283,25 @@ HOOK_DEFINE_TRAMPOLINE(BattleBadgeIsCheckTouchHook) {
     }
 };
 
+// Skip startup gyro & pointer calibration scenes (UI_GyroSensorCheck -> UI_PointerReset)
+// by taking UIStrapSettingLayout$$Exit's native Handheld branch straight to UI_Title.
+HOOK_DEFINE_TRAMPOLINE(UIStrapSettingExitHook) {
+    static void Callback(void* self, const void* methodInfo) {
+        gInStrapSettingExit = true;
+        Orig(self, methodInfo);
+        gInStrapSettingExit = false;
+    }
+};
+
+HOOK_DEFINE_TRAMPOLINE(AppInputGetIsHandheldModeHook) {
+    static bool Callback(void* dummyNull, const void* methodInfo) {
+        if (gInStrapSettingExit) {
+            return true;
+        }
+        return Orig(dummyNull, methodInfo);
+    }
+};
+
 extern "C" void exl_main(void* x0, void* x1) {
     (void)x0;
     (void)x1;
@@ -1301,6 +1324,8 @@ extern "C" void exl_main(void* x0, void* x1) {
     SpecialBadgeUICheckTouchHook::InstallAtOffset(RVA_SPECIAL_BADGE_UI_CHECK_TOUCH);
     BattleBadgeIsBootHook::InstallAtOffset(RVA_BATTLE_BADGE_IS_BOOT);
     BattleBadgeIsCheckTouchHook::InstallAtOffset(RVA_BATTLE_BADGE_IS_CHECK_TOUCH);
+    UIStrapSettingExitHook::InstallAtOffset(RVA_UI_STRAP_SETTING_EXIT);
+    AppInputGetIsHandheldModeHook::InstallAtOffset(RVA_APP_INPUT_GET_IS_HANDHELD_MODE);
 
     static const hud_ui::HudBindings gHudBindings = {
         {

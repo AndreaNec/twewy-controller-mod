@@ -21,6 +21,7 @@ Both the precompiled mod files (`exefs/`) and the full buildable C++/ExLaunch so
 ## Features
 
 - **Full controller unlock:** Enables **Pro Controller**, **Dual Joy-Con**, and **Handheld Joy-Cons**.
+- **Skips startup calibration screens:** Automatically bypasses the gyro & pointer calibration screens (`UI_GyroSensorCheck` / `UI_PointerReset`) on boot and goes straight to the Title screen.
 - **Analog-stick virtual cursor:** Moves the virtual pointer with the **Right Stick** everywhere (and **Left Stick** on Home/Menus/Events/BadgeGame when Right Stick is idle), with **`R3`** to recenter outside battle.
 - **Left-Stick movement & dodge:** Move Neku directly with the **Left Stick** (or **WASD** in Ryujinx) in both Overworld and Battle. Hold **`B` / `ZL` / `L`** while moving in battle to dodge/dash (`Slide`).
 - **NEO Battle v2 — Direct pin slots:**
